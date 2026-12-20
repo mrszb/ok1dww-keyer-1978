@@ -99,18 +99,43 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 | `tools/trace_logic.py` | logic-state changes between two times (reference run) |
 | `tools/check_layout.py`, `tools/preview_schematic.py` | layout overlap check, preview PNG |
 
-Rebuilding (Python 3.11+; [uv](https://docs.astral.sh/uv/) shown; QSPICE found in its default
-folder or via `QSPICE_DIR`):
+Rebuilding needs Python 3.11+ and [uv](https://docs.astral.sh/uv/); QSPICE is found in its
+default folder or via `QSPICE_DIR`. Run from the repository root:
 
 ```powershell
-python tools\keyer_parts.py                   # writes ok1dww-keyer-1978_ref.cir
-python tools\build_schematic.py               # writes ok1dww-keyer-1978.qsch
+uv run tools\keyer_parts.py                   # writes ok1dww-keyer-1978_ref.cir
+uv run tools\build_schematic.py               # writes ok1dww-keyer-1978.qsch
 & "C:\Program Files\QSPICE\QUX.exe" -Netlist ok1dww-keyer-1978.qsch
-python tools\compare_netlists.py              # expect: MATCH
+uv run tools\compare_netlists.py              # expect: MATCH
 & "C:\Program Files\QSPICE\QSPICE64.exe" ok1dww-keyer-1978.cir
-uv run --with spicelib python tools\analyze_run.py
-uv run --with spicelib --with matplotlib python tools\preview_schematic.py ok1dww-keyer-1978.qsch ok1dww-keyer-1978_preview.png
+uv run tools\analyze_run.py
+uv run tools\preview_schematic.py ok1dww-keyer-1978.qsch ok1dww-keyer-1978_preview.png
 ```
+
+### Python dependencies
+
+There is no `pyproject.toml` or virtual environment to set up. The tools are standalone scripts,
+and the three that need third-party packages declare them in a comment block at the top of the
+file ([PEP 723 inline script metadata](https://peps.python.org/pep-0723/)):
+
+```python
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["spicelib"]
+# ///
+```
+
+`uv run tools\<script>.py` reads that block, installs the packages into a cached environment
+for that script and runs it. Which scripts need what:
+
+| Script | Packages |
+|---|---|
+| `analyze_run.py`, `trace_logic.py` | `spicelib` (brings `numpy`) — reads QSPICE `.qraw` files |
+| `preview_schematic.py` | `matplotlib` |
+| all others | standard library only |
+
+The standard-library scripts also run with plain `python tools\<script>.py`. Without uv, install
+the packages yourself (`pip install spicelib matplotlib`) and use `python` for all of them.
 
 ## Source
 

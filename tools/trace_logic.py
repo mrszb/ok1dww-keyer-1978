@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["spicelib"]
+# ///
 """Print every change of the keyer's logic signals between two times.
 
 Usage: trace_logic.py START_MS END_MS [file.qraw]

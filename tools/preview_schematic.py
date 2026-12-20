@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["matplotlib"]
+# ///
 """Quick preview of a .qsch: symbol outlines, wires, net labels, refs, texts.
 
 Usage: preview_schematic.py file.qsch out.png

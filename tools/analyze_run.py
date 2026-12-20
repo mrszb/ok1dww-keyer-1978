@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["spicelib"]
+# ///
 """Summarise a keyer run: clock period, key-down intervals, sidetone.
 
 Usage: analyze_run.py [file.qraw]   (default: ok1dww-keyer-1978.qraw next to the schematic)
