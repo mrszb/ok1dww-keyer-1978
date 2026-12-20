@@ -71,7 +71,7 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 | check | result |
 |---|---|
 | clock | 22.9 ms per unit at SPEED = 1.7 k; runs only while sending |
-| dot / dash | 1 unit on, 1 off / 3 units on, 1 off once the clock is running; an element started from idle has a 1.2-unit first step (27.7 ms), so a dash from idle measures 3.2 units — see *first step* below |
+| dot / dash | 1 unit on, 1 off / 3 units on, 1 off once the clock is running; an element started from idle has a 1.2-unit first step (27.7 ms), so a dash from idle measures 3.2 units — a modelling effect, see *first step* below |
 | squeeze (both paddles) | dash, dot, dash, dot … with 1-unit gaps |
 | memory | a dot tapped during a dash follows it |
 | MEZERA = 1 | next character waits for a 3-unit character space, as the article describes |
@@ -82,14 +82,22 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 - Every signal path of the article's block diagram (Obr. 1) is present.
 - **First step after idle is 1.2 units, not 1.** While the keyer is idle, H5B's Q̄ pre-charges
   the clock capacitor C12 through D1 to (gate output-high − one diode drop). After a paddle press,
-  C12 discharges through R10 + R22 + R11 (τ ≈ 17 ms) until T3/T4 fire at ≈ 0.7 V; from then on
-  T3 recharges C12 itself, to ≈ 2.8 V, so the running unit does not depend on the logic family.
-  Only the first discharge starts from the gate's level: ≈ 2.7 V with real TTL (≈ 1 unit — the
-  article selects R10 and C12 on test, with TTL), but ≈ 4.3 V with the model's rail-to-rail
-  gates, which gives a 27.7 ms first step instead of 22.9 ms. A real **74HCT** build would show
-  the same lengthening; a second diode in series with D1 (or a divider) restores the TTL-like
-  pre-charge. These figures are hand estimates matched to the simulation, not yet confirmed by
-  simulating a TTL-level pre-charge.
+  C12 discharges through R10 + R22 + R11 until T3/T4 fire at ≈ 0.83 V; from then on T3 recharges
+  C12 itself, to ≈ 3.06 V, so the running unit does not depend on the logic family. Only the
+  first discharge starts from the gate's level, and QSPICE's rail-to-rail gates pre-charge C12 to
+  4.29 V. Simulated with variants of the reference netlist (pre-charge path changed only):
+
+  | pre-charge path | C12 idle | first step | dash from idle |
+  |---|---|---|---|
+  | model as drawn (rail-to-rail gate, like 74HCT) | 4.29 V | 27.7 ms = 1.2 u | 3.2 u |
+  | TTL-like output-high 3.4 V, then D1 | 2.80 V | 20.5 ms = 0.9 u | 2.9 u |
+  | rail-to-rail gate + D1 + 1 extra diode | 3.70 V | 25.2 ms = 1.1 u | 3.1 u |
+  | rail-to-rail gate + D1 + 2 extra diodes | 3.12 V | 22.4 ms = 1.0 u | 3.0 u |
+
+  The running unit stays 22.9 ms in every case. So a real TTL build sends the first element
+  about 10% short (TTL output-high also varies from part to part), and a **74HCT** build sends it
+  about 20% long; for 74HCT, two 1N4148 in series with D1 make the first step match the running
+  unit. In the model this is a test only — the schematic keeps the article's single D1.
 - **Nanosecond glitches on H7B.** When the keyer stops, gates switching on the same clock edge
   produce ~26 ns spikes on H7B (a race set by the model's gate delays); T1's storage time
   stretches them to ~0.2 µs on the key line, far too short to key a transmitter.
