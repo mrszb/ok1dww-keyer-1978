@@ -51,7 +51,8 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 - **Logic:** MH7400 / MH7410 / MH7474 as QSPICE digital gates and D flip-flops, with typical TTL
   delays (15 ns gates, 25 ns flip-flops). The 7474's preset/clear are active-low and QSPICE's
   D-FLOP's active-high, so each driven S/R input has a small inverter (`U<flop>S` / `U<flop>R`)
-  that counts as part of that 7474.
+  that counts as part of that 7474. QSPICE's gates switch between the supply rails, so their
+  output-high level is ≈ 5 V, like 74HCT, not the ≈ 3.4 V of real TTL (see *first step* below).
 - **Discretes:** values from the article's parts list; T1–T3, T5, T6 as 2N3904, T4 as 2N3906,
   D1–D3 as 1N4148 (standard models on the sheet); original Tesla types are listed in the docs.
 - **Front panel** (article's Obr. 5): R22 between 8K1 and 7K1, switch M and button T as
@@ -70,7 +71,7 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 | check | result |
 |---|---|
 | clock | 22.9 ms per unit at SPEED = 1.7 k; runs only while sending |
-| dot / dash | 1 unit on, 1 off / 3 units on, 1 off |
+| dot / dash | 1 unit on, 1 off / 3 units on, 1 off once the clock is running; an element started from idle has a 1.2-unit first step (27.7 ms), so a dash from idle measures 3.2 units — see *first step* below |
 | squeeze (both paddles) | dash, dot, dash, dot … with 1-unit gaps |
 | memory | a dot tapped during a dash follows it |
 | MEZERA = 1 | next character waits for a 3-unit character space, as the article describes |
@@ -79,6 +80,20 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 | sidetone | 842 Hz at TONE = 5 k (article: 700–1250 Hz) |
 
 - Every signal path of the article's block diagram (Obr. 1) is present.
+- **First step after idle is 1.2 units, not 1.** While the keyer is idle, H5B's Q̄ pre-charges
+  the clock capacitor C12 through D1 to (gate output-high − one diode drop). After a paddle press,
+  C12 discharges through R10 + R22 + R11 (τ ≈ 17 ms) until T3/T4 fire at ≈ 0.7 V; from then on
+  T3 recharges C12 itself, to ≈ 2.8 V, so the running unit does not depend on the logic family.
+  Only the first discharge starts from the gate's level: ≈ 2.7 V with real TTL (≈ 1 unit — the
+  article selects R10 and C12 on test, with TTL), but ≈ 4.3 V with the model's rail-to-rail
+  gates, which gives a 27.7 ms first step instead of 22.9 ms. A real **74HCT** build would show
+  the same lengthening; a second diode in series with D1 (or a divider) restores the TTL-like
+  pre-charge. These figures are hand estimates matched to the simulation, not yet confirmed by
+  simulating a TTL-level pre-charge.
+- **Nanosecond glitches on H7B.** When the keyer stops, gates switching on the same clock edge
+  produce ~26 ns spikes on H7B (a race set by the model's gate delays); T1's storage time
+  stretches them to ~0.2 µs on the key line, far too short to key a transmitter.
+  `tools/analyze_run.py` lists them separately from real elements.
 - Known behaviour: at power-up QSPICE's flip-flops start with Q = 0, which reads as "dash in
   progress", so the model sends one element and goes idle (real 7474s power up random). With
   MEZERA = 1, dash then dot tapped during the last two units of an element sends only the dash
