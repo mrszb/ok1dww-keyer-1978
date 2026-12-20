@@ -1,0 +1,96 @@
+* OK1DWW electronic keyer (1978) -- reference netlist (tools/keyer_parts.py)
+VCC vcc 0 5
+C1 vcc 0 50u
+C10 vcc 0 50u
+C11 vcc 0 50u
+C16 vcc 0 50u
+C7 vcc 0 22n
+C8 vcc 0 22n
+R5 vcc 6K1 3.9K
+R3 6K1 dash_in 100
+C6 dash_in 0 3.3n
+R4 vcc 3K1 3.9K
+R2 3K1 dot_in 100
+C2 dot_in 0 3.3n
+¥´H3A vcc 0 ¥ h3a dash_in h3b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H3B vcc 0 ¥ h3b h3a h1a_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H2A vcc 0 ¥ h2a dot_in h2b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H2B vcc 0 ¥ h2b h2a h1b_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H3C vcc 0 ¥ h3c h3a h2b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H2C vcc 0 ¥ h2c h3b h2a ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H3D vcc 0 ¥ h3d h3a stop_H ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H2D vcc 0 ¥ h2d h2a stop_H ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+R8 h3d r1a 10
+C4 r1a 0 68p
+R7 h2d r1b 150
+C3 r1b 0 2.2n
+¥´UH1AR vcc 0 ¥ h1a_clr r1a ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H1A vcc 0 h1a_q h1a_qn h3c h5a_qn 0 h1a_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´UH1BR vcc 0 ¥ h1b_clr r1b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H1B vcc 0 h1b_q h1b_qn h2c h5a_qn 0 h1b_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´H4C vcc 0 ¥ 5K1 h1a_q h1b_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H4D vcc 0 ¥ h4d 5K1 5K1 ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´UH5BS vcc 0 ¥ h5b_pre h4d ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´UH5BR vcc 0 ¥ h5b_clr 4K1 ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H5B vcc 0 h5b_q stop_H 5K1 h6a_q h5b_pre h5b_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´UH5AR vcc 0 ¥ h5a_clr h5b_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H5A vcc 0 h5a_q h5a_qn h7a 7K1 0 h5a_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´UH6AR vcc 0 ¥ h6a_clr h5a_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H6A vcc 0 h6a_q h6a_qn h6a_qn 7K1 0 h6a_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´UH6BR vcc 0 ¥ h6b_clr h5a_q ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ OR TD=1n
+¥´H6B vcc 0 h6b_q h6b_qn h6b_qn h6a_qn 0 h6b_clr ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ D-FLOP TD=25n
+¥´H4A vcc 0 ¥ h4a h1a_qn h6b_qn ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H4B vcc 0 ¥ h4b h1b_qn h5a_qn ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H7A vcc 0 ¥ h7a h4a 5K1 h4b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+¥´H7B vcc 0 ¥ h7b h4a 1K1 h4b ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ ¥ AND TD=15n
+R1 vcc 1K1 3.3K
+C13 1K1 0 10n
+R20 vcc t3b 47K
+R17 t3b 7K1 18K
+C14 t3b 7K1 6.8n
+Q´T3 t3c t3b t3e 2N3904
+R18 vcc t3c 27K
+Q´T4 7K1 t3c t4e 2N3906
+R13 vcc t4e 22
+R11 7K1 0 82
+C12 t3e 0 3.3u
+R10 8K1 t3e 3.3K
+D1 stop_H t3e 1N4148
+R19 h7b d2a 6.8K
+D2 d2a t1b 1N4148
+R6 t1b 0 100K
+Q´T1 10K1 t1b 0 2N3904
+R16 h7b d3a 6.8K
+D3 d3a t5b 1N4148
+Q´T5 osc_e t5b 0 2N3904
+R15 vcc t6c 1K
+R9 vcc t2c 1K
+R21 vcc r21 {TONE}
+R12 r21 t6b 18K
+R14 r21 t2b 18K
+C15 t6c t2b 33n
+C9 t2c t6b 33n
+Q´T6 t6c t6b osc_e 2N3904
+Q´T2 t2c t2b osc_e 2N3904
+C5 t2c 9K1 0.22u
+R22 8K1 7K1 {SPEED}
+SM56 4K1 5K1 m56 0 PANEL
+SM54 4K1 1K1 m54 0 PANEL
+VM56 m56 0 {5*(1-MEZERA)}
+VM54 m54 0 {5*MEZERA}
+ST 1K1 0 tst 0 PANEL
+VT tst 0 {5*TEST}
+RLOAD10 vcc 10K1 1K
+RLOAD9 9K1 0 1K
+SDASH 6K1 0 pdash 0 PADDLE
+SDOT 3K1 0 pdot 0 PADDLE
+VPDASH pdash 0 PWL(0 0 150m 0 150.1m 5 170m 5 170.1m 0 400m 0 400.1m 5 420m 5 420.1m 0)
+VPDOT pdot 0 PWL(0 0 250m 0 250.1m 5 360m 5 360.1m 0 410m 0 410.1m 5 430m 5 430.1m 0)
+.param SPEED=1.7K TONE=5K MEZERA=0 TEST=0
+.model PANEL SW(Ron=0.1 Roff=1G Vt=2.5 Vh=0.2)
+.model PADDLE SW(Ron=1 Roff=1G Vt=2.5 Vh=0.2)
+.model 2N3904 NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)
+.model 2N3906 PNP(Is=1.41f Xti=3 Eg=1.11 Vaf=18.7 Bf=180.7 Ne=1.5 Ise=0 Ikf=80m Xtb=1.5 Br=4.977 Nc=2 Isc=0 Ikr=0 Rc=2.5 Cjc=9.728p Mjc=.5776 Vjc=.75 Fc=.5 Cje=8.063p Mje=.3677 Vje=.75 Tr=33.42n Tf=179.3p Itf=.4 Vtf=4 Xtf=6 Rb=10)
+.lib "C:\Program Files\QSPICE\Diode.txt"
+.tran 0 0.6 0 20u
+.end

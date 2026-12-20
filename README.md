@@ -1,0 +1,119 @@
+# OK1DWW electronic keyer (1978) — QSPICE model
+
+A QSPICE schematic and simulation of a TTL electronic Morse keyer with dot and dash memories,
+published by Boris Kačírek, OK1DWW, in *Amatérské radio* A/2 1978 (pp. 51–55),
+*Moderní poloautomatické klíče* — "Modern electronic keyers". The design won the ÚRRk
+telegraphy committee's construction contest and was verified by the AR editors.
+
+The article's figure captions call the design "IMK 0" (block diagram: "IMKO") but never say what
+the name means, so this project is named after the author's callsign and the year instead.
+
+*Poloautomatický klíč* translates literally as "semi-automatic key", but in English that means
+the mechanical bug; this device is an **electronic keyer** (squeeze/iambic capable). See
+[docs/article_reference.md](docs/article_reference.md) for a summary of the article, the parts
+lists, the connector pinout and a Czech–English glossary.
+
+![Wired schematic preview](ok1dww-keyer-1978_preview.png)
+
+## Quick start
+
+Open **`ok1dww-keyer-1978.qsch`** in QSPICE and run it (0.6 s transient, about 1 s to simulate).
+Plot `V(10K1)` (key output), `V(9K1)` (sidetone), `V(7K1)` (clock) against the paddle drives
+`V(pdash)`, `V(pdot)`.
+
+Settings, in the `.param` line on the sheet:
+
+| param | default | meaning |
+|---|---|---|
+| `SPEED` | 1.7k | R22 *rychlost* (speed pot, 0–10 k): 1.7 k ≈ 23 ms per unit, ~52 WPM |
+| `TONE` | 5k | R21 trimmer (0–10 k): 5 k ≈ 840 Hz sidetone |
+| `MEZERA` | 0 | switch M *mezera*: 0 = 4K1–5K1 (no automatic character space), 1 = 4K1–1K1 (automatic character space) |
+| `TEST` | 0 | button T *test*: 1 = key held down (transmitter tuning) |
+
+The paddle presses are PWL sources `VPDASH` / `VPDOT` in the test bench at the bottom of the
+sheet (5 V = contact closed).
+
+## What the circuit does
+
+Each paddle contact sets a **first memory** (R/S latch H3A/H3B for dashes, H2A/H2B for dots).
+The request moves into a **second memory** (7474 H1A / H1B) — at once through the *stop
+overwrite* gate when the keyer is idle, or through the cross-*blocked input* gate on the next
+transfer pulse while it is sending, which makes squeeze keying alternate dots and dashes. The
+**shaping circuits** (H5A, H6A, H6B, H7A) count clock steps: one step for a dot, three for a
+dash, then one step of space; the **end circuits** (H5B, H4C, H4D) start and stop the clock
+generator (T3/T4) and, with M in the 5–4 position, add a three-step character space. The
+**output gate** H7B drives the open-collector key transistor T1 (10K1) and switches the
+T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
+[docs/article_reference.md](docs/article_reference.md#how-the-circuit-works-obr-2).
+
+## Model
+
+- **Logic:** MH7400 / MH7410 / MH7474 as QSPICE digital gates and D flip-flops, with typical TTL
+  delays (15 ns gates, 25 ns flip-flops). The 7474's preset/clear are active-low and QSPICE's
+  D-FLOP's active-high, so each driven S/R input has a small inverter (`U<flop>S` / `U<flop>R`)
+  that counts as part of that 7474.
+- **Discretes:** values from the article's parts list; T1–T3, T5, T6 as 2N3904, T4 as 2N3906,
+  D1–D3 as 1N4148 (standard models on the sheet); original Tesla types are listed in the docs.
+- **Front panel** (article's Obr. 5): R22 between 8K1 and 7K1, switch M and button T as
+  parameter-controlled switches. Monitor routing switch Z is not modelled.
+- **Supply:** ideal 5 V source in place of the article's MAA723H regulator.
+- **Test bench** (not in the article): paddle contacts as switches to ground, 1 k pull-up on the
+  key output 10K1, 1 k load on 9K1.
+
+## Verification
+
+- The schematic is drawn from the parts list in `tools/keyer_parts.py`, which also writes the
+  reference netlist `ok1dww-keyer-1978_ref.cir`. QSPICE's own netlist of the schematic matches the
+  reference net for net (no opens, no shorts) — `tools/compare_netlists.py`.
+- Simulation of the schematic and of the reference netlist give identical results:
+
+| check | result |
+|---|---|
+| clock | 22.9 ms per unit at SPEED = 1.7 k; runs only while sending |
+| dot / dash | 1 unit on, 1 off / 3 units on, 1 off |
+| squeeze (both paddles) | dash, dot, dash, dot … with 1-unit gaps |
+| memory | a dot tapped during a dash follows it |
+| MEZERA = 1 | next character waits for a 3-unit character space, as the article describes |
+| TEST = 1 | key held down |
+| key output | T1 pulls 10K1 to 0.08 V |
+| sidetone | 842 Hz at TONE = 5 k (article: 700–1250 Hz) |
+
+- Every signal path of the article's block diagram (Obr. 1) is present.
+- Known behaviour: at power-up QSPICE's flip-flops start with Q = 0, which reads as "dash in
+  progress", so the model sends one element and goes idle (real 7474s power up random). With
+  MEZERA = 1, dash then dot tapped during the last two units of an element sends only the dash
+  (both stop-overwrite gates fire when the keyer goes idle).
+
+## Repository layout
+
+| path | contents |
+|---|---|
+| `ok1dww-keyer-1978.qsch` | the schematic (generated — edit `tools/keyer_parts.py`, then rebuild) |
+| `ok1dww-keyer-1978_ref.cir` | reference netlist (generated by `tools/keyer_parts.py`) |
+| `ok1dww-keyer-1978_preview.png` | preview image of the schematic |
+| `docs/article_reference.md` | the original article: summary, parts lists, pinout, glossary |
+| `tools/keyer_parts.py` | parts list and netlist — single source of truth |
+| `tools/build_schematic.py` | draws the `.qsch` with QSPICE's own symbols and routes all wires |
+| `tools/compare_netlists.py` | QSPICE netlist of the schematic vs the reference, by connectivity |
+| `tools/analyze_run.py` | clock, key-down intervals and sidetone from a `.qraw` |
+| `tools/trace_logic.py` | logic-state changes between two times (reference run) |
+| `tools/check_layout.py`, `tools/preview_schematic.py` | layout overlap check, preview PNG |
+
+Rebuilding (Python 3.11+; [uv](https://docs.astral.sh/uv/) shown; QSPICE found in its default
+folder or via `QSPICE_DIR`):
+
+```powershell
+python tools\keyer_parts.py                   # writes ok1dww-keyer-1978_ref.cir
+python tools\build_schematic.py               # writes ok1dww-keyer-1978.qsch
+& "C:\Program Files\QSPICE\QUX.exe" -Netlist ok1dww-keyer-1978.qsch
+python tools\compare_netlists.py              # expect: MATCH
+& "C:\Program Files\QSPICE\QSPICE64.exe" ok1dww-keyer-1978.cir
+uv run --with spicelib python tools\analyze_run.py
+uv run --with spicelib --with matplotlib python tools\preview_schematic.py ok1dww-keyer-1978.qsch ok1dww-keyer-1978_preview.png
+```
+
+## Source
+
+Boris Kačírek, OK1DWW: *Moderní poloautomatické klíče*. Amatérské radio, řada A, 2/1978,
+pp. 51–55. The article is not reproduced here; this repository is an independent model of the
+published circuit.
