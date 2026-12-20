@@ -98,6 +98,13 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
   about 10% short (TTL output-high also varies from part to part), and a **74HCT** build sends it
   about 20% long; for 74HCT, two 1N4148 in series with D1 make the first step match the running
   unit. In the model this is a test only — the schematic keeps the article's single D1.
+
+  ![C12 voltage, clock pulses and dash length for three pre-charge variants](docs/first_step.png)
+
+  C12 parks at a different level in each run (grey area, D1 conducting), so the first
+  discharge to the 0.83 V firing point takes a different time; after the first pulse all three
+  follow the same 3.06 V → 0.83 V cycle. Regenerate the table and chart with
+  `uv run tools\first_step_test.py` (variant netlists go to `build/`, which git ignores).
 - **Nanosecond glitches on H7B.** When the keyer stops, gates switching on the same clock edge
   produce ~26 ns spikes on H7B (a race set by the model's gate delays); T1's storage time
   stretches them to ~0.2 µs on the key line, far too short to key a transmitter.
@@ -121,6 +128,7 @@ T6/T2 sidetone multivibrator through T5 (9K1). The article explains every step:
 | `tools/analyze_run.py` | clock, key-down intervals and sidetone from a `.qraw` |
 | `tools/trace_logic.py` | logic-state changes between two times (reference run) |
 | `tools/check_layout.py`, `tools/preview_schematic.py` | layout overlap check, preview PNG |
+| `tools/first_step_test.py` | first-step-after-idle experiment: pre-charge variants, table, `docs/first_step.png` |
 
 Rebuilding needs Python 3.11+ and [uv](https://docs.astral.sh/uv/); QSPICE is found in its
 default folder or via `QSPICE_DIR`. Run from the repository root:
@@ -133,12 +141,13 @@ uv run tools\compare_netlists.py              # expect: MATCH
 & "C:\Program Files\QSPICE\QSPICE64.exe" ok1dww-keyer-1978.cir
 uv run tools\analyze_run.py
 uv run tools\preview_schematic.py ok1dww-keyer-1978.qsch ok1dww-keyer-1978_preview.png
+uv run tools\first_step_test.py               # optional: first-step chart in docs/
 ```
 
 ### Python dependencies
 
 There is no `pyproject.toml` or virtual environment to set up. The tools are standalone scripts,
-and the three that need third-party packages declare them in a comment block at the top of the
+and the four that need third-party packages declare them in a comment block at the top of the
 file ([PEP 723 inline script metadata](https://peps.python.org/pep-0723/)):
 
 ```python
@@ -155,6 +164,7 @@ for that script and runs it. Which scripts need what:
 |---|---|
 | `analyze_run.py`, `trace_logic.py` | `spicelib` (brings `numpy`) — reads QSPICE `.qraw` files |
 | `preview_schematic.py` | `matplotlib` |
+| `first_step_test.py` | `spicelib`, `matplotlib` |
 | all others | standard library only |
 
 The standard-library scripts also run with plain `python tools\<script>.py`. Without uv, install

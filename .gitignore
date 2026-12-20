@@ -4,3 +4,4 @@ ok1dww-keyer-1978.cir
 *.log
 # Python
 __pycache__/
+build/
